@@ -100,7 +100,10 @@ put(race + 0x18, 124)
 buttons = {B = true}
 assert(step() == first)
 assert(step() == first)
+local pending = Race.pending()
+assert(pending == Race.pending() and pending ~= first)
 local second = step()
+assert(pending == second, "drawing before and after the sample must agree")
 assert(first.keys.left and first.keys.right and first.keys.A)
 assert(second.keys.B and second.finished_run and not second.prb)
 assert(second.time_lap == 124 and second.real_speed == 500)
@@ -117,7 +120,7 @@ for _, bad in ipairs({
 }) do
   setup(Memory.E)
   put(bad[1], bad[2])
-  assert(step() == nil and next(writes) == nil)
+  assert(step() == nil and Race.pending() == nil and next(writes) == nil)
 end
 setup(Memory.E)
 put(main + 0xC544, 5, 1)

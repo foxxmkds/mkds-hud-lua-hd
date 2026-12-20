@@ -71,6 +71,12 @@ local function sample()
   }
 end
 
+-- The next frame is already buffered. Reading it never samples memory or
+-- advances the queue, even if a frontend requests more than one redraw.
+function Race.pending()
+  return older
+end
+
 function Race.step(settings)
   local frame = sample()
   if not frame then

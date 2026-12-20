@@ -35,5 +35,11 @@ if file then
 end
 
 local frame
+-- Windows AVI and single-core previews draw inside NDS_exec, before the
+-- after callback. Stage the next buffered snapshot there as well. GTK3
+-- always draws after the sample, so it only needs the second callback.
+if emu.registerbefore then
+  emu.registerbefore(function() frame = Race.pending() end)
+end
 emu.registerafter(function() frame = Race.step(Config.Settings) end)
 gui.register(function() draw(gui.hd, Config.Settings, frame) end)

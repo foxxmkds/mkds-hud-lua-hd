@@ -60,4 +60,27 @@ game = 0
 after()
 draw()
 assert(calls == 2*first and writes == 7)
+-- Windows AVI calls gui.register before registerafter. A threaded preview
+-- can draw the same frame afterwards. Check one X press across both orders.
+local before, pressed, fill
+emu.registerbefore = function(fn) before = fn end
+joypad.get = function() return {X = pressed} end
+gui.hd.ellipse = function(x, y, w, h, color)
+  if x == 119.5 and y == 280.5 and color then fill = color end
+end
+game = 0x45434d41
+dofile(file)
+for i = 1, 8 do
+  pressed = i == 3
+  before()
+  fill = nil
+  draw()
+  local capture = fill
+  after()
+  fill = nil
+  draw()
+  local colors = Config.Settings.INPUT_DISPLAY_COLORS
+  assert(fill == (i == 5 and colors.button_pressed or colors.button_unpressed))
+  if i > 1 then assert(capture == fill, "AVI and preview disagree") end
+end
 print("HD entry passed (" .. _VERSION .. ")")
