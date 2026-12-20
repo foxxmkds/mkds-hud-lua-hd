@@ -1,0 +1,8 @@
+{
+  "CUSTOM_HUD": {
+    "input_display": { "position": { "x": 16, "y": -110 } },
+    "timer": { "visible": true }
+  },
+  "INPUT_DISPLAY_COLORS": { "button_pressed": "#82EBFFFF" },
+  "MISC": { "show_kmh_decimals": true }
+}
