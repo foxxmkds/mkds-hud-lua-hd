@@ -1,0 +1,19 @@
+name: Test HD HUD
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  lua:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.1 lua5.4
+      - name: Check both supported Lua hosts
+        run: |
+          for lua in lua5.1 lua5.4; do
+            "$lua" tests/hd_race.lua
+            "$lua" tests/hd_display.lua
+            "$lua" tests/hd_entry.lua
+          done
